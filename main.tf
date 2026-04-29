@@ -4,22 +4,37 @@ terraform {
       source  = "kreuzwerker/docker"
       version = "~> 3.0.1"
     }
+    postgresql = {
+      source  = "cyrilgdn/postgresql"
+      version = "~> 1.26.0"
+    }
   }
 }
 
 provider "docker" {}
 
-resource "docker_image" "nginx" {
-  name         = "nginx:latest"
-  keep_locally = false
+resource "docker_image" "backend" {
+  name         = "tetronixpetitzenkuzu/backend:latest"
+  keep_locally = true
 }
 
-resource "docker_container" "nginx" {
-  image = docker_image.nginx.image_id
-  name  = var.container_name
+resource "docker_container" "backend" {
+
+  image = docker_image.backend.image_id
+  name  = "tetronix-backend"
+
   ports {
-    internal = 80
-    external = 8080
+    internal = var.port
+    external = var.port
   }
+
+  env = [
+    "PORT=${var.port}",
+    "DATABASE_URL=${var.database_url}",
+    "PRODUCTION=${var.production}",
+    "GITHUB_CLIENT_ID=${var.github_client_id}",
+    "GITHUB_CLIENT_SECRET=${var.github_client_secret}",
+    "SESSION_SECRET_KEY=${var.session_secret_key}",
+  ]
 }
 
